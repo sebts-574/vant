@@ -81,6 +81,9 @@ fun SettingsNavHost(
                 onClickBack = ::goBack,
             )
         }
+        composable(helium314.keyboard.vant.VANT_DESTINATION) { // Vant settings screen
+            helium314.keyboard.vant.VantScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.About) {
             AboutScreen(onClickBack = ::goBack)
         }

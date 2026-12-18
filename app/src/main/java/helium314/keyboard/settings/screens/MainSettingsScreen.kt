@@ -54,6 +54,12 @@ fun MainSettingsScreen(
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
             ) {
+                Preference( // Vant settings screen
+                    name = "Vant",
+                    description = "Adaptation aux pouces",
+                    onClick = { helium314.keyboard.settings.SettingsDestination.navigateTo(helium314.keyboard.vant.VANT_DESTINATION) },
+                    icon = R.drawable.ic_settings_gesture
+                ) { NextScreenIcon() }
                 Preference(
                     name = stringResource(R.string.language_and_layouts_title),
                     description = enabledSubtypes.joinToString(", ") { it.displayName() },

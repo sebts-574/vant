@@ -65,7 +65,11 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        // Vant: paper (day) and ink (night) colors of the project
+        const val THEME_VANT = "vant"
+        const val THEME_VANT_DARK = "vant_dark"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
+            if (!isNight) THEME_VANT else null, THEME_VANT_DARK,
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
@@ -334,6 +338,30 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     Color.rgb(150, 150, 216),
                     Color.WHITE,
                     Color.WHITE,
+                    keyboardBackground = backgroundImage
+                )
+                THEME_VANT -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#FF5A36".toColorInt(),
+                    "#E4E1D8".toColorInt(),
+                    "#FFFFFF".toColorInt(),
+                    "#CBC7BC".toColorInt(),
+                    "#FFFFFF".toColorInt(),
+                    "#14161A".toColorInt(),
+                    "#555A62".toColorInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_VANT_DARK -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#FF5A36".toColorInt(),
+                    "#0C0D10".toColorInt(),
+                    "#262A31".toColorInt(),
+                    "#3A3F48".toColorInt(),
+                    "#262A31".toColorInt(),
+                    "#F3F1EC".toColorInt(),
+                    "#B4B8BF".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 else -> { // user-defined theme

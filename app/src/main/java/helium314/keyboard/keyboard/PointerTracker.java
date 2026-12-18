@@ -330,11 +330,16 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // Even if the key is disabled, it should respond if it is in the altCodeWhileTyping state.
         if (key.isEnabled() || altersCode) {
             sTypingTimeRecorder.onCodeInput(code, eventTime);
+            // Vant: count the key, and keep or drop the last remembered tap
+            helium314.keyboard.vant.VantThumbs.onCodeSent(code, isKeyRepeat);
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
             } else if (code != KeyCode.NOT_SPECIFIED) {
                 if (mKeyboard.hasProximityCharsCorrection(code)) {
-                    sListener.onCodeInput(code, x, y, isKeyRepeat);
+                    // Vant: if a neighbouring key was chosen, give the suggestion engine that key's centre
+                    sListener.onCodeInput(code,
+                            helium314.keyboard.vant.VantThumbs.engineX(key, x, y, mKeyDetector),
+                            helium314.keyboard.vant.VantThumbs.engineY(key, x, y, mKeyDetector), isKeyRepeat);
                 } else {
                     sListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, isKeyRepeat);
                 }
@@ -1133,6 +1138,9 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 && (currentKey.getCode() == currentRepeatingKeyCode) && !isInDraggingFinger) {
             return;
         }
+        // Vant: remember where the finger landed for this key
+        helium314.keyboard.vant.VantThumbs.onTap(mKeyboard, currentKey, mKeyDetector.getTouchX(mKeyX),
+                mKeyDetector.getTouchY(mKeyY), isInDraggingFinger || isInSlidingKeyInput);
         detectAndSendKey(currentKey, mKeyX, mKeyY, eventTime);
         if (isInSlidingKeyInput) {
             callListenerOnFinishSlidingInput();
