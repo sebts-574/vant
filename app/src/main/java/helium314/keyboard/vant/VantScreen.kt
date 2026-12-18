@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.vant
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -20,7 +28,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -64,6 +80,7 @@ fun VantScreen(onClickBack: () -> Unit) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
             ) {
+                VantHeader()
                 PreferenceCategory("Adaptation aux pouces")
                 Preference(
                     name = "Adapter les touches à mes pouces",
@@ -102,6 +119,11 @@ fun VantScreen(onClickBack: () -> Unit) {
                     else
                         "$learned lettres apprises. Écart moyen par rapport au centre de la touche, en pourcentage de sa taille :"
                 )
+                val map = remember(refresh) { VantThumbs.thumbMap() }
+                if (map.isNotEmpty()) {
+                    ThumbMap(map)
+                    InfoText("Le cercle est le centre de la touche, le point orange l'endroit où ton pouce tombe en moyenne. Les touches pâles n'ont pas encore assez d'appuis.")
+                }
                 if (offsets.isNotEmpty())
                     InfoText(offsets.joinToString("\n") { (letter, dx, dy) -> "$letter : ${describe(dx, dy)}" })
 
@@ -183,4 +205,80 @@ private fun describe(dx: Int, dy: Int): String {
         else -> "à la bonne hauteur"
     }
     return "$horizontal, $vertical"
+}
+
+private val VantInkColor = Color(0xFF14161A)
+private val VantOrangeColor = Color(0xFFFF5A36)
+
+/** En-tête Vant : le symbole (une touche et son point décalé), le nom et la promesse. */
+@Composable
+fun VantHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Canvas(Modifier.size(48.dp)) {
+            val side = size.minDimension
+            drawRoundRect(
+                color = VantInkColor,
+                topLeft = Offset(side * 0.06f, side * 0.06f),
+                size = Size(side * 0.88f, side * 0.88f),
+                cornerRadius = CornerRadius(side * 0.23f)
+            )
+            drawCircle(color = VantOrangeColor, radius = side * 0.13f, center = Offset(side * 0.61f, side * 0.59f))
+        }
+        Column {
+            Text(
+                text = "vant",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Tout reste sur ce téléphone.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** La carte des pouces : chaque lettre à sa place sur le clavier, avec le point où le pouce tombe. */
+@Composable
+private fun ThumbMap(keys: List<VantThumbs.MapKey>) {
+    val left = keys.minOf { it.kx - it.kw / 2f }
+    val right = keys.maxOf { it.kx + it.kw / 2f }
+    val top = keys.minOf { it.ky - it.kh / 2f }
+    val bottom = keys.maxOf { it.ky + it.kh / 2f }
+    val spanX = (right - left).coerceAtLeast(0.01f)
+    val spanY = (bottom - top).coerceAtLeast(0.01f)
+    // un clavier est environ 2,6 fois plus large que sa zone de lettres n'est haute
+    val ratio = (spanX / spanY * 1.6f).coerceIn(1.5f, 6f)
+    Canvas(
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(VantInkColor)
+            .padding(12.dp)
+            .aspectRatio(ratio)
+    ) {
+        for (key in keys) {
+            val w = key.kw / spanX * size.width
+            val h = key.kh / spanY * size.height
+            val cx = (key.kx - left) / spanX * size.width
+            val cy = (key.ky - top) / spanY * size.height
+            val gap = w * 0.08f
+            drawRoundRect(
+                color = if (key.learned) Color(0xFF30353D) else Color(0xFF1F2228),
+                topLeft = Offset(cx - w / 2f + gap, cy - h / 2f + gap),
+                size = Size(w - 2 * gap, h - 2 * gap),
+                cornerRadius = CornerRadius(w * 0.18f)
+            )
+            val mark = (w * 0.11f).coerceAtLeast(2f)
+            drawCircle(color = Color(0xFF8A9099), radius = mark, center = Offset(cx, cy), style = Stroke(width = 1.5f))
+            if (key.learned)
+                drawCircle(color = VantOrangeColor, radius = mark, center = Offset(cx + key.dx * w, cy + key.dy * h))
+        }
+    }
 }

@@ -54,9 +54,26 @@ object VantThumbs {
     private const val SAVE_DELAY_MS = 5000L
     private const val MAX_DAYS = 120
 
-    class Stat(var n: Int = 0, var x: Float = 0f, var y: Float = 0f)
+    /**
+     * Ce qu'on sait d'une lettre : nombre d'appuis [n], écart moyen [x] / [y], et la place de la
+     * touche sur le clavier ([kx], [ky] : son centre, [kw], [kh] : sa taille), en fraction du
+     * clavier. La place ne sert qu'à dessiner la carte des pouces dans les réglages.
+     */
+    class Stat(
+        var n: Int = 0, var x: Float = 0f, var y: Float = 0f,
+        var kx: Float = 0f, var ky: Float = 0f, var kw: Float = 0f, var kh: Float = 0f
+    )
     class Day(var keys: Int = 0, var deletes: Int = 0, var adapted: Int = 0)
-    private class Sample(val layout: Int, val code: Int, val dx: Float, val dy: Float)
+    private class Sample(
+        val layout: Int, val code: Int, val dx: Float, val dy: Float,
+        val kx: Float, val ky: Float, val kw: Float, val kh: Float
+    )
+
+    /** Une touche de la carte des pouces. [dx] et [dy] : écart appliqué, en fraction de la touche. */
+    class MapKey(
+        val letter: String, val kx: Float, val ky: Float, val kw: Float, val kh: Float,
+        val dx: Float, val dy: Float, val learned: Boolean
+    )
 
     // disposition du clavier (identifiée par sa largeur) -> lettre -> statistique
     private val models = HashMap<Int, HashMap<Int, Stat>>()
@@ -157,7 +174,12 @@ object VantThumbs {
         val dx = (touchX - (key.x + w / 2f)) / w
         val dy = (touchY - (key.y + h / 2f)) / h
         if (abs(dx) > MAX_SAMPLE || abs(dy) > MAX_SAMPLE) return
-        tapCandidate = Sample(layoutId(keyboard), letterId(key.code), dx, dy)
+        val boardW = keyboard.mOccupiedWidth.coerceAtLeast(1).toFloat()
+        val boardH = keyboard.mOccupiedHeight.coerceAtLeast(1).toFloat()
+        tapCandidate = Sample(
+            layoutId(keyboard), letterId(key.code), dx, dy,
+            (key.x + w / 2f) / boardW, (key.y + h / 2f) / boardH, w / boardW, h / boardH
+        )
     }
 
     /**
@@ -189,6 +211,10 @@ object VantThumbs {
         stat.n = (stat.n + 1).coerceAtMost(MAX_SAMPLES)
         stat.x += (s.dx - stat.x) / stat.n
         stat.y += (s.dy - stat.y) / stat.n
+        stat.kx = s.kx
+        stat.ky = s.ky
+        stat.kw = s.kw
+        stat.kh = s.kh
     }
 
     /**
@@ -253,6 +279,23 @@ object VantThumbs {
             }
     }
 
+    /** Les touches à dessiner sur la carte des pouces, pour la disposition la plus utilisée. */
+    fun thumbMap(): List<MapKey> {
+        val model = models.values.maxByOrNull { m -> m.values.sumOf { it.n } } ?: return emptyList()
+        return model.entries
+            .filter { it.value.n > 0 && it.value.kw > 0f && it.value.kh > 0f }
+            .map {
+                val stat = it.value
+                val learned = stat.n >= MIN_SAMPLES
+                MapKey(
+                    String(Character.toChars(it.key)), stat.kx, stat.ky, stat.kw, stat.kh,
+                    if (learned) effective(stat.x, stat.n) else 0f,
+                    if (learned) effective(stat.y, stat.n) else 0f,
+                    learned
+                )
+            }
+    }
+
     /** Oublie ce qui a été appris sur les pouces. Les compteurs par jour sont gardés. */
     fun forgetThumbs() {
         models.clear()
@@ -309,6 +352,10 @@ object VantThumbs {
                 jsonStat.put("n", stat.n)
                 jsonStat.put("x", stat.x.toDouble())
                 jsonStat.put("y", stat.y.toDouble())
+                jsonStat.put("kx", stat.kx.toDouble())
+                jsonStat.put("ky", stat.ky.toDouble())
+                jsonStat.put("kw", stat.kw.toDouble())
+                jsonStat.put("kh", stat.kh.toDouble())
                 jsonModel.put(code.toString(), jsonStat)
             }
             jsonModels.put(layout.toString(), jsonModel)
@@ -341,7 +388,11 @@ object VantThumbs {
                         model[code.toInt()] = Stat(
                             jsonStat.optInt("n"),
                             jsonStat.optDouble("x", 0.0).toFloat(),
-                            jsonStat.optDouble("y", 0.0).toFloat()
+                            jsonStat.optDouble("y", 0.0).toFloat(),
+                            jsonStat.optDouble("kx", 0.0).toFloat(),
+                            jsonStat.optDouble("ky", 0.0).toFloat(),
+                            jsonStat.optDouble("kw", 0.0).toFloat(),
+                            jsonStat.optDouble("kh", 0.0).toFloat()
                         )
                     }
                     models[layout.toInt()] = model

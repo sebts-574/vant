@@ -54,6 +54,7 @@ fun MainSettingsScreen(
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
             ) {
+                helium314.keyboard.vant.VantHeader() // Vant header
                 Preference( // Vant settings screen
                     name = "Vant",
                     description = "Adaptation aux pouces",

@@ -14,6 +14,14 @@ Tout ce qui est propre à Vant est dans ce dossier. Le reste est HeliBoard.
 
 Tout reste sur le téléphone, dans le fichier `vant_thumbs.json`.
 
+## Habillage Vant de l'application
+
+- Identifiant `com.sebtos.vant`, nom « Vant », icône au point décalé.
+- Réglages aux couleurs Vant et en police Sora : `latin/utils/Theme.kt`, polices dans `res/font`.
+- En-tête Vant et carte des pouces dessinée : `VantScreen.kt`.
+- Mention « Powered by HeliBoard » dans À propos (`app_slogan`). Les mentions de licence de
+  HeliBoard et d'AOSP doivent rester : le projet est sous GPL version 3.
+
 ## Fichiers
 
 | Fichier | Rôle |

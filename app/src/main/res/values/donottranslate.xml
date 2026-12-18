@@ -72,6 +72,6 @@
 
     <string name="english_ime_name" translatable="false">Vant</string>
     <!-- App slogan-->
-    <string name="app_slogan" translatable="false">100% FOSS keyboard, based on AOSP.</string>
+    <string name="app_slogan" translatable="false">Powered by HeliBoard. 100% FOSS keyboard, based on AOSP.</string>
 
 </resources>
