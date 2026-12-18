@@ -349,7 +349,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     "#CBC7BC".toColorInt(),
                     "#FFFFFF".toColorInt(),
                     "#14161A".toColorInt(),
-                    "#555A62".toColorInt(),
+                    "#B3AFA5".toColorInt(), // discreet corner hints
+                    spaceBarText = "#555A62".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 THEME_VANT_DARK -> DefaultColors(
@@ -361,7 +362,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     "#3A3F48".toColorInt(),
                     "#262A31".toColorInt(),
                     "#F3F1EC".toColorInt(),
-                    "#B4B8BF".toColorInt(),
+                    "#666C77".toColorInt(), // discreet corner hints
+                    spaceBarText = "#B4B8BF".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 else -> { // user-defined theme
