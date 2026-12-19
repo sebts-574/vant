@@ -287,7 +287,7 @@ fun VantHeader() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Le clavier qui reste chez toi.",
+                text = "Il apprend tes habitudes, elles restent chez toi.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
