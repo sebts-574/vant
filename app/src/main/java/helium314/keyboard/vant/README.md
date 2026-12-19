@@ -29,6 +29,7 @@ Tout reste sur le téléphone, dans le fichier `vant_thumbs.json`.
 | `VantThumbs.kt` | Mémoire des pouces, compteurs, fichier local |
 | `VantKeyDetector.kt` | Choix de la touche adapté |
 | `VantSpaceBar.kt` | Texte de la barre d'espace : langues actives, discrètes (« fr · nb · en ») |
+| `VantAccent.kt` | Couleur de la touche Entrée (accent des thèmes Vant) |
 | `VantScreen.kt` | Écran de réglages (Réglages > Vant) |
 
 ## Points d'accroche dans HeliBoard

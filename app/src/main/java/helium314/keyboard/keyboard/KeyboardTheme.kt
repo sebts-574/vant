@@ -343,7 +343,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_VANT -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#FF5A36".toColorInt(),
+                    helium314.keyboard.vant.VantAccent.get(prefs), // Enter key color, chosen in Settings > Vant
                     "#E4E1D8".toColorInt(),
                     "#FFFFFF".toColorInt(),
                     "#CBC7BC".toColorInt(),
@@ -356,7 +356,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_VANT_DARK -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#FF5A36".toColorInt(),
+                    helium314.keyboard.vant.VantAccent.get(prefs), // Enter key color, chosen in Settings > Vant
                     "#0C0D10".toColorInt(),
                     "#262A31".toColorInt(),
                     "#3A3F48".toColorInt(),

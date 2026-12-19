@@ -3,6 +3,9 @@ package helium314.keyboard.vant
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.preferences.Preference
@@ -69,6 +73,7 @@ fun VantScreen(onClickBack: () -> Unit) {
     var spaceBarLanguages by remember {
         mutableStateOf(prefs.getBoolean(VantSpaceBar.PREF_SHOW_LANGUAGES, VantSpaceBar.DEFAULT_SHOW_LANGUAGES))
     }
+    var accent by remember { mutableStateOf(VantAccent.get(prefs)) }
     // changer ce nombre force l'écran à relire les chiffres après un effacement
     var refresh by remember { mutableStateOf(0) }
     var confirmForget by remember { mutableStateOf(false) }
@@ -111,6 +116,35 @@ fun VantScreen(onClickBack: () -> Unit) {
                         learning = it
                         prefs.edit { putBoolean(VantThumbs.PREF_LEARNING, it) }
                     })
+                }
+
+                PreferenceCategory("Touche Entrée")
+                InfoText("Couleur de la touche Entrée, dans les thèmes Vant. Elle sert aussi aux petits rappels du clavier, comme la majuscule verrouillée.")
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for ((name, color) in VantAccent.PRESETS) {
+                        val selected = color == accent
+                        Canvas(
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .border(
+                                    width = if (selected) 3.dp else 0.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                                .clickable(onClickLabel = name) {
+                                    accent = color
+                                    prefs.edit { putInt(VantAccent.PREF_ACCENT, color) }
+                                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
+                                }
+                        ) {
+                            drawCircle(color = Color(color), radius = size.minDimension / 2f - if (selected) 5.dp.toPx() else 0f)
+                        }
+                    }
                 }
 
                 PreferenceCategory("Barre d'espace")
