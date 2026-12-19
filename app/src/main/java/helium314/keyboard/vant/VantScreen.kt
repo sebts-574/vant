@@ -66,6 +66,9 @@ fun VantScreen(onClickBack: () -> Unit) {
     var learning by remember {
         mutableStateOf(prefs.getBoolean(VantThumbs.PREF_LEARNING, VantThumbs.DEFAULT_LEARNING))
     }
+    var spaceBarLanguages by remember {
+        mutableStateOf(prefs.getBoolean(VantSpaceBar.PREF_SHOW_LANGUAGES, VantSpaceBar.DEFAULT_SHOW_LANGUAGES))
+    }
     // changer ce nombre force l'écran à relire les chiffres après un effacement
     var refresh by remember { mutableStateOf(0) }
     var confirmForget by remember { mutableStateOf(false) }
@@ -107,6 +110,21 @@ fun VantScreen(onClickBack: () -> Unit) {
                     Switch(checked = learning, onCheckedChange = {
                         learning = it
                         prefs.edit { putBoolean(VantThumbs.PREF_LEARNING, it) }
+                    })
+                }
+
+                PreferenceCategory("Barre d'espace")
+                Preference(
+                    name = "Langues sur la barre d'espace",
+                    description = "Affiche les langues actives, discrètement. Rien ne s'affiche avec une seule langue.",
+                    onClick = {
+                        spaceBarLanguages = !spaceBarLanguages
+                        prefs.edit { putBoolean(VantSpaceBar.PREF_SHOW_LANGUAGES, spaceBarLanguages) }
+                    }
+                ) {
+                    Switch(checked = spaceBarLanguages, onCheckedChange = {
+                        spaceBarLanguages = it
+                        prefs.edit { putBoolean(VantSpaceBar.PREF_SHOW_LANGUAGES, it) }
                     })
                 }
 

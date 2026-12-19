@@ -150,6 +150,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 R.styleable.MainKeyboardView_keyHysteresisDistanceForSlidingModifier, 0.0f);
         // Vant: detector that adapts letter keys to where the thumbs really land
         helium314.keyboard.vant.VantThumbs.init(context.getApplicationContext());
+        helium314.keyboard.vant.VantSpaceBar.init(context.getApplicationContext());
         mKeyDetector = new helium314.keyboard.vant.VantKeyDetector(keyHysteresisDistance, keyHysteresisDistanceForSlidingModifier);
 
         PointerTracker.init(mainKeyboardViewAttr, mTimerHandler, this /* DrawingProxy */);
@@ -713,7 +714,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final int code = key.getCode();
         if (code == Constants.CODE_SPACE) {
             // If input language are explicitly selected.
-            if (mLanguageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE) {
+            // Vant: draws the active languages itself ("fr · nb · en"), unless a custom text is set
+            if (!helium314.keyboard.vant.VantSpaceBar.draw(getKeyboard(), key, canvas, paint,
+                    mLanguageOnSpacebarTextSize, mLanguageOnSpacebarTextColor, mLanguageOnSpacebarAnimAlpha,
+                    mLanguageOnSpacebarHorizontalMargin)
+                    && mLanguageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE) {
                 drawLanguageOnSpacebar(key, canvas, paint);
             }
             // Whether space key needs to show the "..." popup hint for special purposes
