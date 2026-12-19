@@ -253,7 +253,7 @@ fun VantHeader() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Tout reste sur ce téléphone.",
+                text = "Le clavier qui reste chez toi.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
